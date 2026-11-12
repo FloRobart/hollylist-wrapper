@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts FlollyList, or updates it to the latest release of each repository.
+# Starts HollyList, or updates it to the latest release of each repository.
 # Safe to run again: it only recreates what changed and only applies pending migrations.
 
 set -euo pipefail
@@ -13,7 +13,7 @@ print_usage() {
 Utilisation : $(basename "$0") [-h]
 
 À quoi sert ce script :
-  Démarre FlollyList, ou le met à jour vers la dernière release de chaque dépôt.
+  Démarre HollyList, ou le met à jour vers la dernière release de chaque dépôt.
   Tout est mis à jour d'un coup : Traefik, base, migrations, API et application web.
 
   Dans l'ordre, il :
@@ -31,10 +31,10 @@ Ne pas l'utiliser :
     nouveau docker-compose.yml avec l'ancienne image.
   - Si la CI a échoué après un merge : main est alors en avance sur la dernière release.
   - Pour redémarrer un service ou regarder son état : il mettrait aussi tout à jour.
-    Utiliser plutôt : docker compose -p flollylist restart <service>
+    Utiliser plutôt : docker compose -p hollylist restart <service>
   - Si un seul dépôt doit être mis à jour : il prend la dernière release de tous.
   - Avant de restaurer une ancienne sauvegarde : il créerait des tables qui entreraient
-    en conflit avec elle. Voir "Reprendre une ancienne sauvegarde" dans le README.
+    en conflit avec elle. Voir "Sauvegarder et restaurer" > "Restaurer" dans le README.
   - Sur un poste de travail, sans avoir défini COMPOSE_FILE : il se lancerait en mode
     production. Voir "Essayer en local" dans le README.
 
@@ -47,7 +47,7 @@ EOF
 
 
 is_database_running() {
-    [[ -n "$(docker compose ps --status running --quiet flollylist-database)" ]]
+    [[ -n "$(docker compose ps --status running --quiet hollylist-database)" ]]
 }
 
 
@@ -81,6 +81,6 @@ docker compose up --detach --wait --remove-orphans
 
 # Compose does not detect a change in a mounted file, and the running container would keep
 # serving the previous version. This container is stateless, so recreating it costs nothing.
-docker compose up --detach --wait --no-deps --force-recreate flollylist-app
+docker compose up --detach --wait --no-deps --force-recreate hollylist-app
 
 docker compose ps --all

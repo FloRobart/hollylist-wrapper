@@ -1,6 +1,6 @@
-# FlollyList — Wrapper
+# HollyList — Wrapper
 
-Ce dépôt lance **tout l'écosystème FlollyList d'un coup** : reverse proxy Traefik, base de données, migrations, API et application web.
+Ce dépôt lance **tout l'écosystème HollyList d'un coup** : reverse proxy Traefik, base de données, migrations, API et application web.
 
 Il ne définit aucun service et ne contient aucune version. Chaque dépôt garde son `docker-compose.yml` de production à côté de son code, et le wrapper assemble toujours leur dernière release. Il n'y a donc rien à modifier ici quand un dépôt change.
 
@@ -8,14 +8,13 @@ C'est le même wrapper qu'`econoris-wrapper`, pour un autre serveur : les deux �
 
 # Table des matières
 
-- [FlollyList — Wrapper](#flollylist--wrapper)
+- [HollyList — Wrapper](#hollylist--wrapper)
 - [Table des matières](#table-des-matières)
 - [Comment ça fonctionne](#comment-ça-fonctionne)
 - [Réseaux](#réseaux)
 - [Structure](#structure)
 - [Prérequis](#prérequis)
 - [Mettre en service](#mettre-en-service)
-  - [Reprendre les données de l'ancienne installation](#reprendre-les-données-de-lancienne-installation)
 - [Mettre à jour](#mettre-à-jour)
   - [Une nouvelle release d'un dépôt](#une-nouvelle-release-dun-dépôt)
   - [Une release qui demande une nouvelle variable](#une-release-qui-demande-une-nouvelle-variable)
@@ -53,7 +52,7 @@ Le wrapper assemble trois sources :
 - **`main` tient lieu de « dernière release »** : la CI publie une version à chaque merge sur `main`. Git n'a pas de référence vers « la dernière release », et Compose ne sait inclure que depuis une référence git.
 - **Chaque dépôt lit son propre dossier dans `env/`**, comme s'il tournait seul. Les noms de variables ne peuvent donc pas entrer en conflit.
 - **`docker-compose.override.yml` relie les dépôts** : il branche Traefik sur le réseau de chaque service exposé, donne à l'API son propre rôle dans la base, et garantit que les migrations et ce rôle sont prêts avant le démarrage de l'API.
-- **L'API n'utilise pas le propriétaire de la base.** Elle se connecte avec le rôle `flollylist_api`, qui peut seulement lire et écrire les lignes des tables : une injection SQL ne pourrait ni modifier le schéma ni exécuter de code sur le serveur. Le service `flollylist-api-role` de `flollylist-database` crée ce rôle et lui donne ses droits à chaque déploiement.
+- **L'API n'utilise pas le propriétaire de la base.** Elle se connecte avec le rôle `hollylist_api`, qui peut seulement lire et écrire les lignes des tables : une injection SQL ne pourrait ni modifier le schéma ni exécuter de code sur le serveur. Le service `hollylist-api-role` de `hollylist-database` crée ce rôle et lui donne ses droits à chaque déploiement.
 
 Au lancement de `deploy.sh`, dans l'ordre :
 
@@ -70,22 +69,22 @@ Compose crée tous les réseaux au démarrage : il n'y a rien à préparer. Un s
 | Réseau | Accès à Internet | Qui le rejoint | À quoi il sert |
 |---|---|---|---|
 | `traefik-net` | Oui, IPv6 compris | Traefik | Ports 80 et 443, certificats Let's Encrypt |
-| `flollylist-api-net` | Non | Traefik, API | Requêtes vers l'API |
-| `flollylist-app-net` | Non | Traefik, application web | Requêtes vers l'application web |
-| `flollylist-database-net` | Non | API, base, migrations, rôle de l'API | Accès à la base |
-| `flollylist-api-egress-net` | Oui | API | Appels à Floraccess |
+| `hollylist-api-net` | Non | Traefik, API | Requêtes vers l'API |
+| `hollylist-app-net` | Non | Traefik, application web | Requêtes vers l'application web |
+| `hollylist-database-net` | Non | API, base, migrations, rôle de l'API | Accès à la base |
+| `hollylist-api-egress-net` | Oui | API | Appels à Floraccess |
 
 Ce que cela garantit :
 
 - **Les services exposés ne peuvent pas se joindre entre eux.** Seul Traefik les atteint, et chacun avec son propre réseau.
 - **Seuls l'API, les migrations et le service qui crée le rôle de l'API atteignent la base.** Traefik ne la voit pas.
 - **La base et l'application web n'ont aucun accès à Internet.** Une image compromise ne peut rien envoyer dehors.
-- **Aucun conteneur n'a accès à l'API Docker.** Traefik lit ses routes dans `dynamic/routes.yml` de `flollylist-proxy`.
+- **Aucun conteneur n'a accès à l'API Docker.** Traefik lit ses routes dans `dynamic/routes.yml` de `hollylist-proxy`.
 
 # Structure
 
 ```
-flollylist-wrapper/
+hollylist-wrapper/
 ├── docker-compose.yml            ← liste des dépôts à assembler
 ├── docker-compose.override.yml   ← ce qui relie les dépôts (chargé automatiquement)
 ├── docker-compose.local.yml      ← essai local : ports sur 127.0.0.1
@@ -122,8 +121,8 @@ Les fichiers de `secrets/` sont lisibles par tous sur la machine, parce que chaq
     docker login dhi.io
     ```
 
-- **Les ports 80 et 443 libres**, donc aucun ancien Traefik encore lancé (celui de `Flower_garden` notamment), et **les domaines qui pointent vers le serveur** : `flollylist.florobart.fr` et `api.flollylist.florobart.fr`.
-- **Un serveur d'authentification joignable** (Floraccess, `https://api.floraccess.florobart.fr`). Il ne fait pas partie de ce dépôt : sans lui, l'application s'affiche mais personne ne peut se connecter. L'API l'appelle par son adresse publique, qui doit donc répondre depuis le serveur lui-même. L'application web l'appelle depuis le navigateur : son `CORS_ALLOWED_ORIGINS` doit contenir `https://flollylist.florobart.fr`.
+- **Les ports 80 et 443 libres**, donc aucun ancien Traefik encore lancé (celui de `Flower_garden` notamment), et **les domaines qui pointent vers le serveur** : `hollylist.florobart.fr` et `api.hollylist.florobart.fr`.
+- **Un serveur d'authentification joignable** (Floraccess, `https://api.floraccess.florobart.fr`). Il ne fait pas partie de ce dépôt : sans lui, l'application s'affiche mais personne ne peut se connecter. L'API l'appelle par son adresse publique, qui doit donc répondre depuis le serveur lui-même. L'application web l'appelle depuis le navigateur : son `CORS_ALLOWED_ORIGINS` doit contenir `https://hollylist.florobart.fr`.
 - **Des dépôts conformes à [ces règles](#ce-quun-dépôt-doit-respecter), publiés sur `main`.**
 
 # Mettre en service
@@ -141,79 +140,23 @@ Les fichiers de `secrets/` sont lisibles par tous sur la machine, parce que chaq
     - `LETSENCRYPT_EMAIL` dans `env/proxy/.env` ;
     - la clé publique de sauvegarde, seule sur sa ligne dans le fichier `env/backup-recipients.txt`.
 
-4. **Uniquement pour reprendre les données de l'ancienne installation** : suivre [Reprendre les données de l'ancienne installation](#reprendre-les-données-de-lancienne-installation). À faire avant l'étape suivante.
-
-5. Démarrer :
+4. Démarrer :
 
     ```bash
     ./scripts/deploy.sh
     ```
 
-6. Vérifier que `flollylist-migrate`, `flollylist-api-role` et `traefik-certificates-init` sont `Exited (0)` et que les autres services sont `Up` :
+5. Vérifier que `hollylist-migrate`, `hollylist-api-role` et `traefik-certificates-init` sont `Exited (0)` et que les autres services sont `Up` :
 
     ```bash
     docker compose ps --all
     ```
 
-7. Vérifier, avec une visite en IPv6, que le journal affiche la vraie adresse du visiteur et non une adresse `172.x` :
+6. Vérifier, avec une visite en IPv6, que le journal affiche la vraie adresse du visiteur et non une adresse `172.x` :
 
     ```bash
     docker compose logs traefik
     ```
-
-## Reprendre les données de l'ancienne installation
-
-L'ancienne base, celle de `Flower_garden` (image `florobart/flollylist-db`), a été créée par des scripts `docker-entrypoint-initdb.d`. Ces scripts ont changé après sa création (colonne `price`, `last_name` facultatif...) et ne tournent qu'à la création du volume : son schéma réel n'est pas connu avec certitude. Il n'est donc **jamais repris**. La nouvelle base est créée par les migrations, puis seules les **données** de l'ancienne y sont importées, dans une seule transaction : si une ligne est refusée, rien n'est importé.
-
-Ne pas lancer `deploy.sh` avant la fin de ces étapes : l'API serait utilisable avant l'arrivée des données, et une ligne créée entre-temps entrerait en conflit avec elles.
-
-1. **Sur l'ancien serveur**, depuis le dossier de `Flower_garden`, sauvegarder les données. ⚠️ **À faire avant tout `docker compose down`** : avec l'image `postgres:18`, l'ancien `docker-compose.yml` monte son volume nommé à côté du dossier des données (`/var/lib/postgresql/flollylist_db_data` au lieu de `/var/lib/postgresql/18/docker`), donc les données sont très probablement dans un **volume anonyme**, qu'un `down` détacherait du conteneur :
-
-    ```bash
-    docker compose exec -T flollylist-db pg_dump --data-only --table=peoples --table=gifts -U <DB_USER> -d <DB_NAME> | gzip > flollylist-donnees.sql.gz
-    ```
-
-    `<DB_USER>` et `<DB_NAME>` sont ceux de `config/.env.flollylist_db` de `Flower_garden` (`postgres` et `flollylist` par défaut). Faire aussi, par précaution, une sauvegarde complète :
-
-    ```bash
-    docker compose exec -T flollylist-db pg_dump -U <DB_USER> -d <DB_NAME> | gzip > flollylist-complet.sql.gz
-    ```
-
-2. Copier `flollylist-donnees.sql.gz` sur le nouveau serveur, dans le dossier de ce dépôt.
-
-3. Sur le nouveau serveur, démarrer uniquement la base :
-
-    ```bash
-    docker compose up --detach --wait flollylist-database
-    ```
-
-4. Appliquer les migrations. `run` et non `up --wait` : ce service s'arrête une fois les migrations appliquées, et `up --wait` le compterait comme un échec :
-
-    ```bash
-    docker compose run --rm flollylist-migrate
-    ```
-
-5. Importer les données :
-
-    ```bash
-    gunzip -c flollylist-donnees.sql.gz | docker compose exec -T flollylist-database sh -c 'psql --single-transaction -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
-    ```
-
-    Les identifiants sont gardés, et les compteurs repartent après le plus grand : les nouveaux proches et cadeaux ne peuvent pas entrer en conflit avec les anciens. Les `user_id` sont ceux de Floraccess, qui ne changent pas : chaque utilisateur retrouve ses listes.
-
-    La nouvelle base est plus stricte que l'ancienne. Si l'import est refusé, le message nomme la contrainte en cause :
-
-    | Contrainte | Ligne refusée | Que faire |
-    |---|---|---|
-    | `gifts_people_id_user_id_fkey` | Un cadeau rattaché au proche d'un autre utilisateur (faille de l'ancienne API) | Le corriger ou le supprimer dans l'ancienne base, puis refaire l'étape 1 |
-    | `check_gifts_price_not_negative` | Un cadeau avec un prix négatif | Idem |
-    | `null value in column "people_id"` | Un cadeau sans proche | Idem |
-
-6. Reprendre à l'étape 5 de [Mettre en service](#mettre-en-service).
-
-7. Une fois la nouvelle installation vérifiée, arrêter FlollyList dans `Flower_garden` **sans `-v`** (l'ancien volume reste une solution de repli), et le retirer de son `projects.list`.
-
-Tout scénario de reprise se répète d'abord en local, avec la vraie sauvegarde : voir [Essayer en local](#essayer-en-local).
 
 # Mettre à jour
 
@@ -261,7 +204,7 @@ git pull
 
 Modifier le fichier concerné dans `env/`, puis relancer `./scripts/deploy.sh`.
 
-Les adresses écrites dans `scripts/sync-env.sh` ne servent qu'à la création de `env/` : les changer n'a aucun effet sur un `.env` existant. Un domaine se change dans `dynamic/routes.yml` de `flollylist-proxy`, puis passe par `main`. L'adresse de l'API ou de Floraccess se change aussi dans le `connect-src` du `nginx.conf` de `flollylist-app`, sinon le navigateur bloque ses appels, et dans `env/api/.env` et `env/app/.env`.
+Les adresses écrites dans `scripts/sync-env.sh` ne servent qu'à la création de `env/` : les changer n'a aucun effet sur un `.env` existant. Un domaine se change dans `dynamic/routes.yml` de `hollylist-proxy`, puis passe par `main`. L'adresse de l'API ou de Floraccess se change aussi dans le `connect-src` du `nginx.conf` de `hollylist-app`, sinon le navigateur bloque ses appels, et dans `env/api/.env` et `env/app/.env`.
 
 # Revenir en arrière
 
@@ -288,15 +231,15 @@ Trois limites :
 Ce qui tourne n'est pas touché : les conteneurs continuent et redémarrent seuls, et `scripts/backup.sh` fonctionne. Les commandes `ps`, `logs`, `exec`, `restart`, `stop` et `start` marchent aussi, à condition de donner le nom du projet :
 
 ```bash
-docker compose -p flollylist ps
+docker compose -p hollylist ps
 ```
 
 ```bash
-docker compose -p flollylist logs flollylist-api
+docker compose -p hollylist logs hollylist-api
 ```
 
 ```bash
-docker compose -p flollylist restart flollylist-api
+docker compose -p hollylist restart hollylist-api
 ```
 
 # Sauvegarder et restaurer
@@ -314,11 +257,11 @@ Les 30 dernières sauvegardes sont gardées dans `backups/` (`BACKUP_RETENTION_C
 `backup.sh` et `backup-env.sh` peuvent aussi se lancer **depuis ta machine**, à travers SSH : la sauvegarde est écrite directement chez toi, ce qui en fait aussi la copie hors du serveur. Il suffit d'avoir ce dépôt sur ta machine, sans `env/` ni `age`.
 
 ```bash
-./scripts/backup.sh -p 2222 -o ~/sauvegardes/flollylist floris@flollylist.florobart.fr:/srv/flollylist-wrapper
-./scripts/backup-env.sh -p 2222 -o ~/sauvegardes/flollylist floris@flollylist.florobart.fr:/srv/flollylist-wrapper
+./scripts/backup.sh -p 2222 -o ~/sauvegardes/hollylist floris@hollylist.florobart.fr:/srv/hollylist-wrapper
+./scripts/backup-env.sh -p 2222 -o ~/sauvegardes/hollylist floris@hollylist.florobart.fr:/srv/hollylist-wrapper
 ```
 
-- **La source** est le dossier `flollylist-wrapper` du serveur, écrit comme pour `scp` : `[utilisateur@]serveur:chemin`, avec un chemin absolu ou relatif au dossier personnel. Un chemin sans `serveur:` désigne un dossier de ta machine. Sans source, c'est le dossier du script.
+- **La source** est le dossier `hollylist-wrapper` du serveur, écrit comme pour `scp` : `[utilisateur@]serveur:chemin`, avec un chemin absolu ou relatif au dossier personnel. Un chemin sans `serveur:` désigne un dossier de ta machine. Sans source, c'est le dossier du script.
 - **`-p`** donne le port SSH. Sans lui, c'est celui de `~/.ssh/config`, sinon 22.
 - **`-o`** donne le dossier où écrire. Sans lui, c'est `backups/` à côté du script. Les 30 dernières sauvegardes de ce dossier sont gardées.
 - **Le chiffrement a lieu sur le serveur**, avec sa clé publique : seule la version chiffrée passe par SSH. Le serveur a besoin de `age` et de `env/backup-recipients.txt`, comme pour `deploy.sh`.
@@ -326,7 +269,7 @@ Les 30 dernières sauvegardes sont gardées dans `backups/` (`BACKUP_RETENTION_C
 
 `./scripts/backup.sh -h` détaille toutes les options.
 
-Les sauvegardes ne contiennent pas les droits des tables : ils nomment le rôle de l'API, qui n'existe pas encore dans une base vide, et la restauration échouerait. `flollylist-api-role` les redonne au déploiement qui suit la restauration.
+Les sauvegardes ne contiennent pas les droits des tables : ils nomment le rôle de l'API, qui n'existe pas encore dans une base vide, et la restauration échouerait. `hollylist-api-role` les redonne au déploiement qui suit la restauration.
 
 ## Comment elles sont chiffrées
 
@@ -348,7 +291,7 @@ Sans clé publique valide ou sans `age`, `backup.sh` et `deploy.sh` s'arrêtent 
 Sur ta machine, jamais sur le serveur :
 
 ```bash
-age-keygen -o flollylist-backup.key
+age-keygen -o hollylist-backup.key
 ```
 
 La commande affiche la clé publique, qui commence par `age1`. Elle va dans `env/backup-recipients.txt` sur le serveur.
@@ -368,13 +311,13 @@ La restauration se lance **depuis ta machine**, où se trouve la clé privée : 
 2. Sur le serveur, démarrer uniquement la base. Elle doit être **vide** :
 
     ```bash
-    docker compose up --detach --wait flollylist-database
+    docker compose up --detach --wait hollylist-database
     ```
 
 3. Sur ta machine, restaurer :
 
     ```bash
-    age --decrypt --identity flollylist-backup.key <fichier>.sql.gz.age | ssh <serveur> 'cd <dossier du wrapper> && gunzip -c | docker compose exec -T flollylist-database sh -c "psql -v ON_ERROR_STOP=1 -U \$POSTGRES_USER -d \$POSTGRES_DB"'
+    age --decrypt --identity hollylist-backup.key <fichier>.sql.gz.age | ssh <serveur> 'cd <dossier du wrapper> && gunzip -c | docker compose exec -T hollylist-database sh -c "psql -v ON_ERROR_STOP=1 -U \$POSTGRES_USER -d \$POSTGRES_DB"'
     ```
 
 4. Sur le serveur, tout démarrer :
@@ -393,19 +336,19 @@ La sauvegarde contient aussi la table des migrations : aucune migration déjà a
 ./scripts/backup-env.sh
 ```
 
-L'archive est écrite dans `backups/` sous le nom `flollylist-env_<date>.tar.gz.age`, avec **la même clé publique** que les sauvegardes de la base : quiconque a la clé privée peut déjà lire toutes les données, auxquelles ces mots de passe donnent seulement accès. Les 30 dernières sont gardées (`BACKUP_RETENTION_COUNT`). Comme pour la base, **il faut la copier hors du serveur**, ou la faire [depuis ta machine](#sauvegarder-depuis-ta-machine) avec les mêmes options que `backup.sh`.
+L'archive est écrite dans `backups/` sous le nom `hollylist-env_<date>.tar.gz.age`, avec **la même clé publique** que les sauvegardes de la base : quiconque a la clé privée peut déjà lire toutes les données, auxquelles ces mots de passe donnent seulement accès. Les 30 dernières sont gardées (`BACKUP_RETENTION_COUNT`). Comme pour la base, **il faut la copier hors du serveur**, ou la faire [depuis ta machine](#sauvegarder-depuis-ta-machine) avec les mêmes options que `backup.sh`.
 
 Pour la lire, sur ta machine :
 
 ```bash
 mkdir env-restauré
-age --decrypt --identity flollylist-backup.key <fichier>.tar.gz.age | tar --extract --gzip --file - --directory env-restauré
+age --decrypt --identity hollylist-backup.key <fichier>.tar.gz.age | tar --extract --gzip --file - --directory env-restauré
 ```
 
 Pour la remettre sur le serveur, depuis ta machine. Les fichiers déjà présents dans `env/` ne sont **pas remplacés** : `tar` les signale, et il faut les supprimer d'abord pour les reprendre de l'archive :
 
 ```bash
-age --decrypt --identity flollylist-backup.key <fichier>.tar.gz.age | ssh <serveur> 'cd <dossier du wrapper> && tar --extract --gzip --file - --keep-old-files --preserve-permissions'
+age --decrypt --identity hollylist-backup.key <fichier>.tar.gz.age | ssh <serveur> 'cd <dossier du wrapper> && tar --extract --gzip --file - --keep-old-files --preserve-permissions'
 ```
 
 # Changer le mot de passe de la base
@@ -472,11 +415,11 @@ Ces règles valent pour tout dépôt ajouté à un wrapper, y compris pour les p
 Dans son `docker-compose.yml` :
 
 - **Version de l'image en variable** : `image: florobart/mon-projet:${MON_PROJET_VERSION:-latest}`. Elle sert à [revenir en arrière](#revenir-en-arrière). Cette variable ne doit pas figurer dans son `.env.example`, sinon la version resterait figée.
-- **Aucun port publié et aucun label Traefik.** L'accès se fait par une route dans `dynamic/routes.yml` de `flollylist-proxy`.
+- **Aucun port publié et aucun label Traefik.** L'accès se fait par une route dans `dynamic/routes.yml` de `hollylist-proxy`.
 - **Un `name` explicite sur chaque réseau.** Il reste ainsi le même quel que soit le projet qui lance le dépôt, ce qui permet à deux dépôts de partager un réseau même lancés séparément.
 - **Des réseaux `internal: true`.** Un service qui doit sortir sur Internet rejoint en plus un réseau à lui seul : Traefik ne doit avoir qu'un seul réseau avec passerelle, sinon ses ports pourraient être publiés par le mauvais.
 - **Des noms de secrets, réseaux et volumes propres au dépôt**, sauf un réseau volontairement partagé, déclaré à l'identique des deux côtés. Compose fusionne sans prévenir deux ressources de même nom.
-- **Chemins relatifs limités au `.env` et à `secrets/`**, lus dans `env/<dépôt>/`. Un dépôt qui a besoin de ses propres fichiers, comme `dynamic/` dans `flollylist-proxy`, n'a pas de `project_directory` mais un `env_file`.
+- **Chemins relatifs limités au `.env` et à `secrets/`**, lus dans `env/<dépôt>/`. Un dépôt qui a besoin de ses propres fichiers, comme `dynamic/` dans `hollylist-proxy`, n'a pas de `project_directory` mais un `env_file`.
 - **Pas de `build:`** : uniquement des images publiées.
 - **Pas de `depends_on` vers un autre dépôt** : le fichier doit rester valide seul. Ce lien va dans `docker-compose.override.yml`.
 
@@ -489,4 +432,4 @@ Pour ajouter un dépôt :
 
 1. Ajouter son `include` dans `docker-compose.yml`.
 2. S'il a besoin d'un `.env` : ajouter son `project_directory`, puis son `sync_env_file` et sa fonction `configure_…` dans `scripts/sync-env.sh`.
-3. S'il est exposé : ajouter son réseau au service `traefik` dans `docker-compose.override.yml`, et sa route dans `dynamic/routes.yml` de `flollylist-proxy`.
+3. S'il est exposé : ajouter son réseau au service `traefik` dans `docker-compose.override.yml`, et sa route dans `dynamic/routes.yml` de `hollylist-proxy`.

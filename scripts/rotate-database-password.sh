@@ -69,16 +69,16 @@ change_password_in_postgresql() {
     local new_password="$2"
 
     printf "ALTER ROLE %s PASSWORD '%s';\n" "${role}" "${new_password}" \
-        | docker compose exec -T flollylist-database \
+        | docker compose exec -T hollylist-database \
             sh -c 'psql --quiet -v ON_ERROR_STOP=1 -U "${POSTGRES_USER}" -d "${POSTGRES_DB}"'
 }
 
 
 # Only the API, which reads its password when it starts. PostgreSQL reads the file of the owner at
-# its first start only, and flollylist-migrate and flollylist-api-role read the new files at the next
+# its first start only, and hollylist-migrate and hollylist-api-role read the new files at the next
 # deployment. Forced, because Compose does not detect a change in a mounted file.
 restart_api() {
-    docker compose up --detach --wait --no-deps --force-recreate flollylist-api
+    docker compose up --detach --wait --no-deps --force-recreate hollylist-api
 }
 
 

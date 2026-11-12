@@ -1,5 +1,5 @@
 # ============================================
-# FlollyList ecosystem.
+# HollyList ecosystem.
 #
 # No service is defined here: each repository owns the production docker-compose.yml
 # next to its code, and this file assembles them.
@@ -15,19 +15,19 @@
 # ".env" of its docker-compose.yml is read from.
 # ============================================
 
-name: flollylist
+name: hollylist
 
 include:
   # No project_directory here: its ./dynamic folder ships with the repository, so relative
   # paths must stay relative to it. Only its .env is read from env/.
-  - path: https://github.com/FloRobart/flollylist-proxy.git#main:docker-compose.yml
+  - path: https://github.com/FloRobart/hollylist-proxy.git#main:docker-compose.yml
     env_file: ./env/proxy/.env
 
-  - path: https://github.com/FloRobart/flollylist-database.git#main:docker-compose.yml
+  - path: https://github.com/FloRobart/hollylist-database.git#main:docker-compose.yml
     project_directory: ./env/database
 
-  - path: https://github.com/FloRobart/flollylist-api.git#main:docker-compose.yml
+  - path: https://github.com/FloRobart/hollylist-api.git#main:docker-compose.yml
     project_directory: ./env/api
 
-  - path: https://github.com/FloRobart/flollylist-app.git#main:docker-compose.yml
+  - path: https://github.com/FloRobart/hollylist-app.git#main:docker-compose.yml
     project_directory: ./env/app

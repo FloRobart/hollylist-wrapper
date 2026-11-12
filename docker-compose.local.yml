@@ -10,7 +10,7 @@ services:
     profiles:
       - disabled
 
-  flollylist-api:
+  hollylist-api:
     ports:
       - 127.0.0.1:26005:80
     environment:
@@ -21,7 +21,7 @@ services:
     extra_hosts:
       - host.docker.internal:host-gateway
 
-  flollylist-app:
+  hollylist-app:
     ports:
       - 127.0.0.1:26006:8080
     volumes:
@@ -33,5 +33,5 @@ services:
 networks:
   # Docker can only publish a port through a network with a gateway. In production,
   # this network has none, because only Traefik talks to the web application.
-  flollylist-app-net:
+  hollylist-app-net:
     internal: false

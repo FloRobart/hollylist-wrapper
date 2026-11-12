@@ -6,8 +6,8 @@ readonly DATABASE_ENV_FILE="env/database/.env"
 readonly DATABASE_PASSWORD_FILE="env/database/secrets/db_password"
 readonly MIGRATIONS_ENV_FILE="env/database/secrets/migrations.env"
 
-# Created by flollylist-api-role of flollylist-database, which applies this password on every deployment
-readonly API_DATABASE_ROLE="flollylist_api"
+# Created by hollylist-api-role of hollylist-database, which applies this password on every deployment
+readonly API_DATABASE_ROLE="hollylist_api"
 readonly API_DATABASE_PASSWORD_FILE="env/database/secrets/api_db_password"
 
 readonly BACKUP_RECIPIENTS_FILE="env/backup-recipients.txt"
@@ -66,5 +66,5 @@ write_migrations_env() {
     database_password="$(cat "${DATABASE_PASSWORD_FILE}")"
 
     write_secret_file "${MIGRATIONS_ENV_FILE}" \
-        "DATABASE_URL=postgres://${database_user}:${database_password}@flollylist-database:5432/${database_name}?sslmode=disable"
+        "DATABASE_URL=postgres://${database_user}:${database_password}@hollylist-database:5432/${database_name}?sslmode=disable"
 }

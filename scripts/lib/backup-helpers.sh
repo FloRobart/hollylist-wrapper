@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Helpers shared by the backup scripts, sourced after env-file.sh.
 #
-# A backup is read from a "source": a folder of flollylist-wrapper, on this machine or on a server
+# A backup is read from a "source": a folder of hollylist-wrapper, on this machine or on a server
 # reached through SSH. The data is encrypted at the source, so only encrypted bytes go through
 # SSH, and the server needs nothing but what deploy.sh already needs.
 #

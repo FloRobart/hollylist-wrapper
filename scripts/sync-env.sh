@@ -14,8 +14,8 @@ readonly GITHUB_FILES_URL="https://raw.githubusercontent.com/FloRobart"
 # Same branch as the includes of docker-compose.yml
 readonly RELEASE_BRANCH="main"
 
-readonly APP_PUBLIC_URL="https://flollylist.florobart.fr"
-readonly API_PUBLIC_URL="https://api.flollylist.florobart.fr"
+readonly APP_PUBLIC_URL="https://hollylist.florobart.fr"
+readonly API_PUBLIC_URL="https://api.hollylist.florobart.fr"
 readonly AUTH_PUBLIC_URL="https://api.floraccess.florobart.fr"
 
 project_directory="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -49,7 +49,7 @@ configure_database() {
 }
 
 
-# Generated once, then kept: flollylist-api-role applies it in PostgreSQL on every deployment.
+# Generated once, then kept: hollylist-api-role applies it in PostgreSQL on every deployment.
 # Nothing to fill in by hand, so its creation does not stop the deployment.
 ensure_api_database_password() {
     if [[ -f "${API_DATABASE_PASSWORD_FILE}" ]]; then
@@ -138,10 +138,10 @@ sync_env_file() {
 
 cd "${project_directory}"
 
-sync_env_file proxy flollylist-proxy
-sync_env_file database flollylist-database
-sync_env_file api flollylist-api
-sync_env_file app flollylist-app
+sync_env_file proxy hollylist-proxy
+sync_env_file database hollylist-database
+sync_env_file api hollylist-api
+sync_env_file app hollylist-app
 
 ensure_api_database_password
 write_migrations_env

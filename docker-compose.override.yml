@@ -5,30 +5,30 @@ services:
   traefik:
     # One network per exposed service: Traefik reaches each of them, but they cannot reach each other
     networks:
-      - flollylist-api-net
-      - flollylist-app-net
+      - hollylist-api-net
+      - hollylist-app-net
 
-  flollylist-api:
+  hollylist-api:
     environment:
-      # Its own role, created by flollylist-api-role of flollylist-database: it can only read and write
+      # Its own role, created by hollylist-api-role of hollylist-database: it can only read and write
       # the rows of the tables. Forced here, so that an older env/api/.env cannot keep the owner.
-      DB_USER: flollylist_api
+      DB_USER: hollylist_api
 
     depends_on:
       # A failed migration keeps the API from starting on an outdated schema
-      flollylist-migrate:
+      hollylist-migrate:
         condition: service_completed_successfully
 
       # The role of the API must exist, with the password of its secret, before the API connects
-      flollylist-api-role:
+      hollylist-api-role:
         condition: service_completed_successfully
 
       # The API checks the database when it starts. After a restart of the database,
       # its pool of connections reconnects by itself: the API does not need to restart with it.
-      flollylist-database:
+      hollylist-database:
         condition: service_healthy
 
 secrets:
-  # The password of the role of the API: flollylist-api-role applies the same file in PostgreSQL
+  # The password of the role of the API: hollylist-api-role applies the same file in PostgreSQL
   api_db_password:
     file: ./env/database/secrets/api_db_password

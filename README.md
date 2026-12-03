@@ -72,7 +72,7 @@ Compose crée tous les réseaux au démarrage : il n'y a rien à préparer. Un s
 | `hollylist-api-net` | Non | Traefik, API | Requêtes vers l'API |
 | `hollylist-app-net` | Non | Traefik, application web | Requêtes vers l'application web |
 | `hollylist-database-net` | Non | API, base, migrations, rôle de l'API | Accès à la base |
-| `hollylist-api-egress-net` | Oui | API | Appels à Floraccess |
+| `hollylist-api-egress-net` | Oui | API | Appels à Floraccess, et rappels envoyés aux navigateurs |
 
 Ce que cela garantit :
 
@@ -94,7 +94,9 @@ hollylist-wrapper/
 │   ├── database/
 │   │   ├── .env
 │   │   └── secrets/              ← mots de passe de la base et de l'API, connexion des migrations
-│   ├── api/.env
+│   ├── api/
+│   │   ├── .env
+│   │   └── secrets/              ← clé privée qui signe les rappels envoyés aux navigateurs
 │   └── app/.env
 ├── backups/                      ← sauvegardes chiffrées de la base et de env/ (jamais versionnées)
 ├── config/                       ← configuration de l'application web pour l'essai local
@@ -187,6 +189,19 @@ Missing in env/api/.env: MA_NOUVELLE_VARIABLE
 ```
 
 Ajouter la variable dans le fichier indiqué, puis relancer `./scripts/deploy.sh`.
+
+⚠️ **La release de l'API qui ajoute les événements et les rappels** demande deux variables dans `env/api/.env`, et une clé que seul le wrapper à jour sait créer. Il faut donc, dans cet ordre :
+
+1. `git pull` dans ce dossier ;
+2. ajouter dans `env/api/.env` :
+
+    ```bash
+    TIME_ZONE=Europe/Paris
+    WEB_PUSH_CONTACT="https://github.com/FloRobart/hollylist-api"
+    ```
+
+3. `./scripts/deploy.sh`, qui crée la clé des rappels (`env/api/secrets/web_push_private_key`) ;
+4. [sauvegarder env/](#sauvegarder-et-restaurer-env), qui contient maintenant cette clé.
 
 ## Une modification de ce dépôt
 
@@ -330,7 +345,7 @@ La sauvegarde contient aussi la table des migrations : aucune migration déjà a
 
 ## Sauvegarder et restaurer env/
 
-`env/` contient **la seule copie** des mots de passe de la base et de l'API. Les sauvegardes de la base ne les contiennent pas : sans `env/`, une base restaurée ne serait plus accessible. Il faut le sauvegarder après l'installation et après chaque changement, en particulier après [un changement de mot de passe](#changer-le-mot-de-passe-de-la-base) :
+`env/` contient **la seule copie** des mots de passe de la base et de l'API, et de la clé des rappels. Les sauvegardes de la base ne les contiennent pas : sans `env/`, une base restaurée ne serait plus accessible, et chaque navigateur devrait réactiver ses rappels. Il faut le sauvegarder après l'installation et après chaque changement, en particulier après [un changement de mot de passe](#changer-le-mot-de-passe-de-la-base) :
 
 ```bash
 ./scripts/backup-env.sh

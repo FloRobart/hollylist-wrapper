@@ -10,6 +10,9 @@ readonly MIGRATIONS_ENV_FILE="env/database/secrets/migrations.env"
 readonly API_DATABASE_ROLE="hollylist_api"
 readonly API_DATABASE_PASSWORD_FILE="env/database/secrets/api_db_password"
 
+# Signs the reminders that the API sends to the browsers
+readonly WEB_PUSH_PRIVATE_KEY_FILE="env/api/secrets/web_push_private_key"
+
 readonly BACKUP_RECIPIENTS_FILE="env/backup-recipients.txt"
 readonly BACKUP_ENCRYPTION_REQUIREMENT="backups need age to be installed and an age public key in ${BACKUP_RECIPIENTS_FILE}"
 
@@ -34,6 +37,18 @@ read_env_value() {
 # Letters and digits only: the password goes unescaped in a connection URL and in SQL statements
 generate_database_password() {
     openssl rand -hex 32
+}
+
+
+# The private key of a P-256 key pair, as 32 bytes in base64url: the format of Web Push.
+# In the DER file written by openssl, these bytes come after a header of 7 bytes.
+generate_web_push_private_key() {
+    openssl ecparam -name prime256v1 -genkey -noout -outform DER \
+        | tail -c +8 \
+        | head -c 32 \
+        | openssl base64 -A \
+        | tr '+/' '-_' \
+        | tr -d '='
 }
 
 

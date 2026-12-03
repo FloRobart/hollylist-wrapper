@@ -2,7 +2,8 @@
 # Keeps env/ in line with the .env.example of the latest release of each repository:
 #   - a missing .env is created from that example, with the production values below;
 #   - an existing .env is never modified, but a variable it lacks is reported;
-#   - a missing password of the role of the API is generated, also for an existing installation;
+#   - a missing password of the role of the API, or key of its reminders, is generated,
+#     also for an existing installation;
 #   - backups that could not be encrypted are reported.
 #
 # Exits with status 1 when something needs a look, so a deployment stops before it starts.
@@ -58,6 +59,18 @@ ensure_api_database_password() {
 
     write_secret_file "${API_DATABASE_PASSWORD_FILE}" "$(generate_database_password)"
     echo "Created: ${API_DATABASE_PASSWORD_FILE}"
+}
+
+
+# Generated once, then kept: a browser subscribed to the reminders only accepts the ones signed by this key.
+# Nothing to fill in by hand, so its creation does not stop the deployment.
+ensure_web_push_private_key() {
+    if [[ -f "${WEB_PUSH_PRIVATE_KEY_FILE}" ]]; then
+        return
+    fi
+
+    write_secret_file "${WEB_PUSH_PRIVATE_KEY_FILE}" "$(generate_web_push_private_key)"
+    echo "Created: ${WEB_PUSH_PRIVATE_KEY_FILE}"
 }
 
 
@@ -144,6 +157,7 @@ sync_env_file api hollylist-api
 sync_env_file app hollylist-app
 
 ensure_api_database_password
+ensure_web_push_private_key
 write_migrations_env
 
 # A deployment backs up the database: better to find out before anything is touched

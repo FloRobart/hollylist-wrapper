@@ -92,6 +92,7 @@ configure_app() {
 
     set_env_value "${env_file}" AUTH_URL "${AUTH_PUBLIC_URL}"
     set_env_value "${env_file}" DATA_URL "${API_PUBLIC_URL}"
+    set_env_value "${env_file}" APP_URL "${APP_PUBLIC_URL}"
 
     # nginx serves this file to every visitor, from a user that must be able to read it
     chmod 644 "${env_file}"

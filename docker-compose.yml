@@ -31,3 +31,6 @@ include:
 
   - path: https://github.com/FloRobart/hollylist-app.git#main:docker-compose.yml
     project_directory: ./env/app
+
+  # No project_directory: the presentation site reads no .env, its address is set when its image is built
+  - path: https://github.com/FloRobart/hollylist-vitrine.git#main:docker-compose.yml

@@ -1,6 +1,6 @@
 # HollyList — Wrapper
 
-Ce dépôt lance **tout l'écosystème HollyList d'un coup** : reverse proxy Traefik, base de données, migrations, API et application web.
+Ce dépôt lance **tout l'écosystème HollyList d'un coup** : reverse proxy Traefik, base de données, migrations, API, application web et site vitrine.
 
 Il ne définit aucun service et ne contient aucune version. Chaque dépôt garde son `docker-compose.yml` de production à côté de son code, et le wrapper assemble toujours leur dernière release. Il n'y a donc rien à modifier ici quand un dépôt change.
 
@@ -59,7 +59,7 @@ Au lancement de `deploy.sh`, dans l'ordre :
 1. **Vérifie `env/`.** Il s'arrête si un `.env` vient d'être créé, si une release demande une nouvelle variable ou si les sauvegardes ne peuvent pas être chiffrées. Rien n'a encore été touché.
 2. **Télécharge les images.**
 3. **Sauvegarde et chiffre la base**, si elle tourne déjà.
-4. **Démarre tout dans l'ordre** : la base, les migrations manquantes, le rôle de l'API, puis l'API. Traefik et l'application web démarrent en parallèle. Si une migration échoue, l'API n'est pas mise à jour et le script s'arrête en erreur.
+4. **Démarre tout dans l'ordre** : la base, les migrations manquantes, le rôle de l'API, puis l'API. Traefik, l'application web et la vitrine démarrent en parallèle. Si une migration échoue, l'API n'est pas mise à jour et le script s'arrête en erreur.
 5. **Recrée le conteneur web**, pour qu'il serve bien la configuration actuelle.
 
 # Réseaux
@@ -71,6 +71,7 @@ Compose crée tous les réseaux au démarrage : il n'y a rien à préparer. Un s
 | `traefik-net` | Oui, IPv6 compris | Traefik | Ports 80 et 443, certificats Let's Encrypt |
 | `hollylist-api-net` | Non | Traefik, API | Requêtes vers l'API |
 | `hollylist-app-net` | Non | Traefik, application web | Requêtes vers l'application web |
+| `hollylist-vitrine-net` | Non | Traefik, vitrine | Requêtes vers la vitrine |
 | `hollylist-database-net` | Non | API, base, migrations, rôle de l'API | Accès à la base |
 | `hollylist-api-egress-net` | Oui | API | Appels à Floraccess, et rappels envoyés aux navigateurs |
 
@@ -78,7 +79,7 @@ Ce que cela garantit :
 
 - **Les services exposés ne peuvent pas se joindre entre eux.** Seul Traefik les atteint, et chacun avec son propre réseau.
 - **Seuls l'API, les migrations et le service qui crée le rôle de l'API atteignent la base.** Traefik ne la voit pas.
-- **La base et l'application web n'ont aucun accès à Internet.** Une image compromise ne peut rien envoyer dehors.
+- **La base, l'application web et la vitrine n'ont aucun accès à Internet.** Une image compromise ne peut rien envoyer dehors.
 - **Aucun conteneur n'a accès à l'API Docker.** Traefik lit ses routes dans `dynamic/routes.yml` de `hollylist-proxy`.
 
 # Structure
@@ -219,7 +220,7 @@ git pull
 
 Modifier le fichier concerné dans `env/`, puis relancer `./scripts/deploy.sh`.
 
-Les adresses écrites dans `scripts/sync-env.sh` ne servent qu'à la création de `env/` : les changer n'a aucun effet sur un `.env` existant. Un domaine se change dans `dynamic/routes.yml` de `hollylist-proxy`, puis passe par `main`. L'adresse de l'API ou de Floraccess se change aussi dans le `connect-src` du `nginx.conf` de `hollylist-app`, sinon le navigateur bloque ses appels, et dans `env/api/.env` et `env/app/.env`.
+Les adresses écrites dans `scripts/sync-env.sh` ne servent qu'à la création de `env/` : les changer n'a aucun effet sur un `.env` existant. Un domaine se change dans `dynamic/routes.yml` de `hollylist-proxy`, puis passe par `main`. L'adresse de l'API ou de Floraccess se change aussi dans le `connect-src` du `nginx.conf` de `hollylist-app`, sinon le navigateur bloque ses appels, et dans `env/api/.env` et `env/app/.env`. Celle de la vitrine se change aussi dans l'argument `SITE_URL` du `Dockerfile` de `hollylist-vitrine`, qui doit publier une nouvelle release : elle est inscrite dans ses pages à la construction de l'image.
 
 # Revenir en arrière
 
@@ -229,6 +230,7 @@ Pour revenir à une ancienne image, écrire sa version dans un fichier `.env` à
 MIGRATIONS_VERSION=1.0.0
 API_VERSION=2.0.0
 APP_VERSION=2.0.0
+VITRINE_VERSION=1.0.0
 ```
 
 Seules les lignes utiles sont nécessaires. Supprimer la ligne pour revenir à la dernière release.
@@ -410,6 +412,7 @@ Les sauvegardes sont chiffrées aussi en local : `age` et une clé publique dans
 
 - Application web : <http://localhost:26006>
 - API : <http://localhost:26005>
+- Site vitrine : <http://localhost:26008>. Ses liens mènent aux adresses de production, fixées à la construction de son image.
 
 La connexion demande un serveur d'authentification sur le port `26001` de la machine. L'API le joint par `host.docker.internal`, c'est-à-dire par la passerelle du réseau Docker : un Floraccess dont le port n'est publié que sur `127.0.0.1` ne lui répond pas, il doit aussi écouter sur l'adresse de cette passerelle (`docker network inspect bridge`, souvent `172.17.0.1`).
 

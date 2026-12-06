@@ -14,7 +14,7 @@ Utilisation : $(basename "$0") [-h]
 
 À quoi sert ce script :
   Démarre HollyList, ou le met à jour vers la dernière release de chaque dépôt.
-  Tout est mis à jour d'un coup : Traefik, base, migrations, API et application web.
+  Tout est mis à jour d'un coup : Traefik, base, migrations, API, application web et vitrine.
 
   Dans l'ordre, il :
     1. vérifie env/ et s'arrête s'il manque quelque chose ;

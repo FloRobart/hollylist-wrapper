@@ -30,8 +30,14 @@ services:
         target: /usr/share/nginx/html/assets/.env
         read_only: true
 
+  hollylist-vitrine:
+    ports:
+      - 127.0.0.1:26008:8080
+
 networks:
   # Docker can only publish a port through a network with a gateway. In production,
-  # this network has none, because only Traefik talks to the web application.
+  # these two networks have none, because only Traefik talks to these services.
   hollylist-app-net:
+    internal: false
+  hollylist-vitrine-net:
     internal: false

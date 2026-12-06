@@ -7,6 +7,7 @@ services:
     networks:
       - hollylist-api-net
       - hollylist-app-net
+      - hollylist-vitrine-net
 
   hollylist-api:
     environment:
